@@ -1,0 +1,3181 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CAP.KTP — Penanda Salinan KTP Offline</title>
+  <meta name="description" content="Tambahkan watermark tujuan, penerima, dan tanggal pada salinan KTP secara offline langsung di peramban Anda. Tanpa unggah server.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F2EFE9;
+      --fg: #141413;
+      --neutral: #58534A;
+      --accent: #B52B14;
+      --font-display: "Archivo", "Arial Narrow", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      --font-body: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--fg);
+      overflow-x: clip;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+      background: var(--bg);
+      color: var(--fg);
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    img, canvas, svg {
+      display: block;
+      max-width: 100%;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button, a, label {
+      touch-action: manipulation;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding-inline: clamp(1rem, 3.5vw, 2.5rem);
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mono-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--neutral);
+      line-height: 1.3;
+    }
+
+    .icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linecap: square;
+      stroke-linejoin: miter;
+    }
+
+    /* ================= HEADER ================= */
+    .site-header {
+      border-bottom: 1px solid var(--fg);
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 60px;
+      gap: 1.5rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border: 1.5px solid var(--fg);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+    }
+
+    .brand-sub {
+      font-family: var(--font-body);
+      font-weight: 500;
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--neutral);
+      border-left: 1px solid rgba(20, 20, 19, 0.25);
+      padding-left: 0.65rem;
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 1.75rem;
+    }
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .site-nav a {
+      padding-block: 0.2rem;
+      border-bottom: 1px solid transparent;
+      transition: border-color 180ms ease, color 180ms ease;
+    }
+
+    .site-nav a:hover {
+      border-bottom-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .offline-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.6rem;
+      border: 1px solid var(--fg);
+      white-space: nowrap;
+    }
+
+    .offline-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--accent);
+      display: inline-block;
+    }
+
+    .menu-toggle {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      background: transparent;
+      border: 1px solid var(--fg);
+      cursor: pointer;
+      padding: 0;
+      transition: background-color 160ms ease, color 160ms ease;
+    }
+
+    .menu-toggle:hover {
+      background: var(--fg);
+      color: var(--bg);
+    }
+
+    .mobile-nav {
+      display: none;
+      border-top: 1px solid var(--fg);
+      background: var(--bg);
+    }
+
+    .mobile-nav.is-open {
+      display: block;
+    }
+
+    .mobile-nav a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 48px;
+      padding: 0.85rem clamp(1rem, 3.5vw, 2.5rem);
+      border-bottom: 1px solid rgba(20, 20, 19, 0.16);
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    .mobile-nav a:last-child {
+      border-bottom: none;
+    }
+
+    /* ================= MASTHEAD ================= */
+    .masthead {
+      padding-block: clamp(1.75rem, 4.5vw, 3.75rem) clamp(1.5rem, 3.5vw, 2.75rem);
+      border-bottom: 1px solid var(--fg);
+    }
+
+    .masthead-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: clamp(1.5rem, 4vw, 3.5rem);
+      align-items: end;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.9rem;
+      color: var(--accent);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(2.2rem, 5.2vw, 4.5rem);
+      line-height: 0.97;
+      letter-spacing: -0.035em;
+      max-width: 14ch;
+    }
+
+    .masthead-side {
+      border-left: 1px solid var(--fg);
+      padding-left: clamp(1.25rem, 2.5vw, 2rem);
+      display: flex;
+      flex-direction: column;
+      gap: 1.4rem;
+    }
+
+    .masthead-lead {
+      margin: 0;
+      font-size: clamp(0.95rem, 1.1vw, 1.05rem);
+      line-height: 1.6;
+      color: var(--fg);
+      max-width: 52ch;
+    }
+
+    .meta-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-top: 1px solid rgba(20, 20, 19, 0.25);
+      padding-top: 0.9rem;
+      gap: 1rem;
+    }
+
+    .meta-item strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin-top: 0.15rem;
+    }
+
+    /* ================= WORKBENCH ================= */
+    .workbench-section {
+      border-bottom: 1px solid var(--fg);
+    }
+
+    .workbench-grid {
+      display: grid;
+      grid-template-columns: minmax(310px, 410px) minmax(0, 1fr);
+      align-items: start;
+    }
+
+    .controls-panel {
+      border-right: 1px solid var(--fg);
+      padding-block: 1.5rem 2.25rem;
+      padding-right: clamp(1rem, 2.5vw, 2rem);
+      min-width: 0;
+    }
+
+    .control-block {
+      padding-block: 1.25rem;
+      border-bottom: 1px solid rgba(20, 20, 19, 0.22);
+    }
+
+    .control-block:first-child {
+      padding-top: 0;
+    }
+
+    .control-block:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .block-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.9rem;
+      min-height: 28px;
+    }
+
+    .block-title {
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .block-num {
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .text-action {
+      background: transparent;
+      border: none;
+      padding: 0.25rem 0;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--neutral);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      transition: color 150ms ease;
+    }
+
+    .text-action:hover {
+      color: var(--accent);
+    }
+
+    .upload-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.5rem;
+      align-items: stretch;
+    }
+
+    .file-input-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      min-height: 44px;
+      padding: 0.7rem 1rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      border: 1px solid var(--fg);
+      background: transparent;
+      color: var(--fg);
+      cursor: pointer;
+      border-radius: 0;
+      transition: background-color 170ms ease, color 170ms ease, border-color 170ms ease;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--fg);
+      color: var(--bg);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--bg);
+      width: 100%;
+      min-height: 48px;
+      padding: 0.9rem 1.2rem;
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      letter-spacing: 0.01em;
+    }
+
+    .btn-accent:hover:not(:disabled) {
+      background: var(--fg);
+      border-color: var(--fg);
+      color: var(--bg);
+    }
+
+    .btn-sm {
+      min-height: 40px;
+      padding: 0.5rem 0.85rem;
+      font-size: 0.82rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-bottom: 0.95rem;
+      min-width: 0;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .field label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--fg);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+
+    .field-hint {
+      font-weight: 400;
+      font-size: 0.74rem;
+      color: var(--neutral);
+    }
+
+    /* 16px (1rem) prevents iOS Safari automatic zoom on focus */
+    input[type="text"],
+    input[type="date"],
+    select {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      min-height: 44px;
+      padding: 0.62rem 0.75rem;
+      border: 1px solid var(--fg);
+      border-radius: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-size: 1rem;
+      line-height: 1.35;
+      transition: border-color 160ms ease, background-color 160ms ease;
+    }
+
+    input[type="text"]::placeholder {
+      color: var(--neutral);
+      opacity: 0.75;
+    }
+
+    input[type="text"]:focus,
+    input[type="date"]:focus,
+    select:focus {
+      border-color: var(--accent);
+      background: rgba(20, 20, 19, 0.025);
+      outline: none;
+    }
+
+    select {
+      appearance: none;
+      padding-right: 2.2rem;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%23141413' stroke-width='1.5'%3E%3Cpath d='M2.5 4.5L6 8L9.5 4.5'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.75rem center;
+      cursor: pointer;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.35rem;
+    }
+
+    .preset-btn {
+      background: transparent;
+      border: 1px solid rgba(20, 20, 19, 0.28);
+      padding: 0.3rem 0.6rem;
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--neutral);
+      cursor: pointer;
+      transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--fg);
+      color: var(--fg);
+      background: rgba(20, 20, 19, 0.04);
+    }
+
+    .checkbox-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem 1.25rem;
+      margin-top: 0.75rem;
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      min-height: 36px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .check-label input[type="checkbox"] {
+      appearance: none;
+      width: 17px;
+      height: 17px;
+      margin: 0;
+      border: 1px solid var(--fg);
+      border-radius: 0;
+      background: var(--bg);
+      display: grid;
+      place-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .check-label input[type="checkbox"]::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      transform: scale(0);
+      background: var(--bg);
+      clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+      transition: transform 120ms ease;
+    }
+
+    .check-label input[type="checkbox"]:checked {
+      background: var(--fg);
+      border-color: var(--fg);
+    }
+
+    .check-label input[type="checkbox"]:checked::before {
+      transform: scale(1);
+    }
+
+    /* Segmented Pattern Control */
+    .segment-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--fg);
+      margin-bottom: 1.05rem;
+    }
+
+    .segment-option {
+      position: relative;
+    }
+
+    .segment-option input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      pointer-events: none;
+    }
+
+    .segment-option span {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-height: 44px;
+      padding: 0.56rem 0.35rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      line-height: 1.25;
+      cursor: pointer;
+      border-right: 1px solid var(--fg);
+      height: 100%;
+      transition: background-color 160ms ease, color 160ms ease;
+    }
+
+    .segment-option:last-child span {
+      border-right: none;
+    }
+
+    .segment-option input:checked + span {
+      background: var(--fg);
+      color: var(--bg);
+    }
+
+    .segment-option input:focus-visible + span {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    /* Ink Swatches */
+    .swatch-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.45rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .swatch-option {
+      position: relative;
+    }
+
+    .swatch-option input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+    }
+
+    .swatch-option label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      min-height: 48px;
+      padding: 0.45rem 0.25rem;
+      border: 1px solid rgba(20, 20, 19, 0.25);
+      cursor: pointer;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.2;
+      transition: border-color 150ms ease, background-color 150ms ease;
+    }
+
+    .swatch-chip {
+      width: 24px;
+      height: 10px;
+      border: 1px solid var(--fg);
+      display: block;
+    }
+
+    .swatch-option input:checked + label {
+      border-color: var(--fg);
+      background: rgba(20, 20, 19, 0.06);
+      box-shadow: inset 0 -2px 0 var(--accent);
+    }
+
+    .swatch-option input:focus-visible + label {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Sliders */
+    .slider-field {
+      margin-bottom: 1rem;
+    }
+
+    .slider-field:last-child {
+      margin-bottom: 0;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.25rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .slider-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.8rem;
+    }
+
+    .opacity-badge {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--neutral);
+    }
+
+    .opacity-badge.is-ideal {
+      color: var(--accent);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 30px;
+      background: transparent;
+      cursor: pointer;
+      margin: 0;
+      touch-action: pan-y;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 1px;
+      background: var(--fg);
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 1px;
+      background: var(--fg);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 18px;
+      background: var(--fg);
+      border: 1px solid var(--fg);
+      border-radius: 0;
+      margin-top: -8.5px;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    input[type="range"]:hover::-webkit-slider-thumb,
+    input[type="range"]:focus-visible::-webkit-slider-thumb {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 14px;
+      height: 18px;
+      background: var(--fg);
+      border: 1px solid var(--fg);
+      border-radius: 0;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    input[type="range"]:hover::-moz-range-thumb,
+    input[type="range"]:focus-visible::-moz-range-thumb {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .range-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      color: var(--neutral);
+      font-variant-numeric: tabular-nums;
+      margin-top: 0.05rem;
+    }
+
+    .slider-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.95rem;
+      margin-bottom: 1rem;
+    }
+
+    .slider-grid-2 .slider-field {
+      margin-bottom: 0;
+    }
+
+    .export-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .prep-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.8rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px dashed rgba(20, 20, 19, 0.25);
+    }
+
+    /* ================= PREVIEW STAGE ================= */
+    .preview-panel {
+      padding: 1.5rem 0 2.25rem clamp(1rem, 3vw, 2.5rem);
+      min-width: 0;
+      position: sticky;
+      top: 60px;
+    }
+
+    .stage-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 1rem;
+      padding-bottom: 0.75rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid rgba(20, 20, 19, 0.22);
+      min-width: 0;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-width: 0;
+      max-width: 100%;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    #sourceStatusText {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .status-square {
+      width: 8px;
+      height: 8px;
+      flex-shrink: 0;
+      border: 1px solid var(--fg);
+      background: transparent;
+      display: inline-block;
+    }
+
+    .status-pill.is-real .status-square {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .stage-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem 1.15rem;
+      font-size: 0.76rem;
+      color: var(--neutral);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dropzone {
+      position: relative;
+      border: 1px solid var(--fg);
+      background: rgba(20, 20, 19, 0.035);
+      padding: clamp(0.85rem, 2.5vw, 1.75rem);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: clamp(260px, 44vh, 470px);
+      cursor: pointer;
+      transition: background-color 180ms ease, border-color 180ms ease;
+    }
+
+    .dropzone:hover {
+      background: rgba(20, 20, 19, 0.055);
+    }
+
+    .dropzone.is-dragover {
+      background: rgba(181, 43, 20, 0.08);
+      border-color: var(--accent);
+      border-style: dashed;
+    }
+
+    .crop-mark {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      pointer-events: none;
+      border-color: var(--fg);
+      border-style: solid;
+      border-width: 0;
+    }
+
+    .crop-tl { top: 8px; left: 8px; border-top-width: 1px; border-left-width: 1px; }
+    .crop-tr { top: 8px; right: 8px; border-top-width: 1px; border-right-width: 1px; }
+    .crop-bl { bottom: 8px; left: 8px; border-bottom-width: 1px; border-left-width: 1px; }
+    .crop-br { bottom: 8px; right: 8px; border-bottom-width: 1px; border-right-width: 1px; }
+
+    #previewCanvas {
+      max-width: 100%;
+      max-height: 58vh;
+      width: auto;
+      height: auto;
+      border: 1px solid rgba(20, 20, 19, 0.25);
+      background: var(--bg);
+    }
+
+    .drop-overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(242, 239, 233, 0.92);
+      border: 2px dashed var(--accent);
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--accent);
+      text-align: center;
+      padding: 1rem;
+      pointer-events: none;
+    }
+
+    .dropzone.is-dragover .drop-overlay {
+      display: flex;
+    }
+
+    .stage-footer {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border: 1px solid var(--fg);
+      border-top: none;
+    }
+
+    .stage-cell {
+      padding: 0.7rem 0.85rem;
+      border-right: 1px solid rgba(20, 20, 19, 0.22);
+      min-width: 0;
+    }
+
+    .stage-cell:last-child {
+      border-right: none;
+    }
+
+    .stage-cell-value {
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-top: 0.15rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Dedicated upload & rotate buttons shown on touch / narrow screens */
+    .stage-actions-mobile {
+      display: none;
+      grid-template-columns: 1fr auto;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+
+    .stage-actions-mobile .btn {
+      min-height: 46px;
+    }
+
+    .notice-bar {
+      margin-top: 0.85rem;
+      padding: 0.65rem 0.85rem;
+      border-left: 2px solid var(--accent);
+      background: rgba(20, 20, 19, 0.03);
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: var(--fg);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .notice-bar.is-error {
+      border-left-color: var(--accent);
+      background: rgba(181, 43, 20, 0.09);
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .shortcut-note {
+      margin-top: 0.65rem;
+      font-size: 0.76rem;
+      color: var(--neutral);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.4rem 1rem;
+    }
+
+    kbd {
+      font-family: inherit;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.05rem 0.35rem;
+      border: 1px solid rgba(20, 20, 19, 0.35);
+      background: var(--bg);
+      color: var(--fg);
+    }
+
+    /* ================= TOUCH DEVICES ================= */
+    @media (pointer: coarse) {
+      .dropzone {
+        cursor: default;
+      }
+
+      .dropzone:hover {
+        background: rgba(20, 20, 19, 0.035);
+      }
+
+      .stage-actions-mobile {
+        display: grid;
+      }
+
+      input[type="range"] {
+        height: 40px;
+      }
+
+      input[type="range"]::-webkit-slider-runnable-track {
+        height: 2px;
+      }
+
+      input[type="range"]::-moz-range-track {
+        height: 2px;
+      }
+
+      input[type="range"]::-webkit-slider-thumb {
+        width: 24px;
+        height: 26px;
+        margin-top: -12px;
+      }
+
+      input[type="range"]::-moz-range-thumb {
+        width: 24px;
+        height: 26px;
+      }
+
+      .check-label {
+        min-height: 42px;
+      }
+
+      .check-label input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+      }
+
+      .check-label input[type="checkbox"]::before {
+        width: 11px;
+        height: 11px;
+      }
+
+      .preset-btn {
+        min-height: 38px;
+        padding: 0.42rem 0.72rem;
+      }
+
+      .text-action {
+        min-height: 36px;
+        padding-inline: 0.15rem;
+      }
+    }
+
+    /* ================= EDITORIAL SECTIONS ================= */
+    .band {
+      padding-block: clamp(2.5rem, 6vw, 5rem);
+      border-bottom: 1px solid var(--fg);
+    }
+
+    .band-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
+      gap: clamp(2rem, 5vw, 4.5rem);
+      align-items: start;
+    }
+
+    .band-split-reverse {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: clamp(2rem, 5vw, 4.5rem);
+      align-items: start;
+    }
+
+    h2 {
+      margin: 0 0 1rem;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(1.6rem, 3.1vw, 2.5rem);
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+    }
+
+    .prose p {
+      margin: 0 0 1rem;
+      max-width: 65ch;
+      color: var(--fg);
+    }
+
+    .prose p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Technical Specs Table */
+    .spec-table-wrap {
+      overflow-x: auto;
+    }
+
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    .spec-table th,
+    .spec-table td {
+      text-align: left;
+      vertical-align: top;
+      padding: 1rem 0.9rem 1rem 0;
+      border-bottom: 1px solid rgba(20, 20, 19, 0.25);
+    }
+
+    .spec-table tr:first-child th,
+    .spec-table tr:first-child td {
+      border-top: 1px solid var(--fg);
+    }
+
+    .spec-table tr:last-child th,
+    .spec-table tr:last-child td {
+      border-bottom: 1px solid var(--fg);
+    }
+
+    .spec-table th {
+      width: 34%;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.92rem;
+      letter-spacing: -0.01em;
+      padding-right: 1.5rem;
+    }
+
+    .spec-num {
+      display: block;
+      font-family: var(--font-body);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+      margin-bottom: 0.2rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .spec-table td {
+      color: var(--fg);
+      line-height: 1.55;
+      padding-right: 0;
+    }
+
+    /* Example Specimens List */
+    .specimen-list {
+      border-top: 1px solid var(--fg);
+    }
+
+    .specimen-item {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 1rem;
+      align-items: center;
+      padding: 1.15rem 0;
+      border-bottom: 1px solid rgba(20, 20, 19, 0.25);
+      transition: background-color 170ms ease, padding-left 170ms ease;
+    }
+
+    .specimen-item:last-child {
+      border-bottom: 1px solid var(--fg);
+    }
+
+    .specimen-item:hover {
+      padding-left: 0.5rem;
+      background: rgba(20, 20, 19, 0.025);
+    }
+
+    .specimen-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1rem;
+      margin: 0 0 0.25rem;
+    }
+
+    .specimen-copy {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--neutral);
+      line-height: 1.45;
+    }
+
+    .specimen-copy strong {
+      color: var(--fg);
+      font-weight: 600;
+    }
+
+    /* Checklist Column */
+    .checklist-box {
+      border-top: 2px solid var(--fg);
+      padding-top: 1.25rem;
+    }
+
+    .checklist {
+      list-style: none;
+      margin: 1rem 0 0;
+      padding: 0;
+      counter-reset: cek;
+    }
+
+    .checklist li {
+      counter-increment: cek;
+      position: relative;
+      padding-left: 2.2rem;
+      padding-bottom: 1rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid rgba(20, 20, 19, 0.16);
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+
+    .checklist li:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .checklist li::before {
+      content: "0" counter(cek);
+      position: absolute;
+      left: 0;
+      top: 0.08rem;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Offline Ledger */
+    .ledger-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-top: 1px solid var(--fg);
+      border-bottom: 1px solid var(--fg);
+      margin-bottom: clamp(2.25rem, 5vw, 3.5rem);
+    }
+
+    .ledger-cell {
+      padding: 1.15rem 1rem 1.15rem 1.2rem;
+      border-right: 1px solid rgba(20, 20, 19, 0.22);
+    }
+
+    .ledger-cell:first-child {
+      padding-left: 0;
+    }
+
+    .ledger-cell:last-child {
+      border-right: none;
+    }
+
+    .ledger-val {
+      font-family: var(--font-display);
+      font-size: clamp(1.15rem, 2vw, 1.45rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0.2rem 0 0.25rem;
+    }
+
+    .ledger-note {
+      font-size: 0.82rem;
+      color: var(--neutral);
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    /* FAQ Accordions */
+    .faq-list {
+      border-top: 1px solid var(--fg);
+    }
+
+    .faq-item {
+      border-bottom: 1px solid rgba(20, 20, 19, 0.25);
+    }
+
+    .faq-item:last-child {
+      border-bottom: 1px solid var(--fg);
+    }
+
+    .faq-item summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      min-height: 50px;
+      padding: 1.05rem 0;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      user-select: none;
+      transition: color 150ms ease;
+    }
+
+    .faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq-item summary:hover {
+      color: var(--accent);
+    }
+
+    .faq-plus {
+      width: 14px;
+      height: 14px;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .faq-plus::before,
+    .faq-plus::after {
+      content: "";
+      position: absolute;
+      background: currentColor;
+      transition: transform 180ms ease;
+    }
+
+    .faq-plus::before {
+      top: 6px;
+      left: 0;
+      width: 14px;
+      height: 1.5px;
+    }
+
+    .faq-plus::after {
+      left: 6px;
+      top: 0;
+      width: 1.5px;
+      height: 14px;
+    }
+
+    .faq-item[open] .faq-plus::after {
+      transform: scaleY(0);
+    }
+
+    .faq-body {
+      padding: 0 0 1.25rem;
+      max-width: 65ch;
+      font-size: 0.94rem;
+      line-height: 1.6;
+      color: var(--fg);
+    }
+
+    .faq-body p {
+      margin: 0;
+    }
+
+    /* ================= FOOTER ================= */
+    .site-footer {
+      padding-block: 2rem 2.5rem;
+      background: var(--bg);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem 2rem;
+      font-size: 0.82rem;
+      color: var(--neutral);
+    }
+
+    .footer-brand {
+      color: var(--fg);
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: -0.02em;
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    .footer-links a {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      transition: color 150ms ease;
+    }
+
+    .footer-links a:hover {
+      color: var(--accent);
+    }
+
+    /* ================= RESPONSIVE ================= */
+    @media (max-width: 980px) {
+      .masthead-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+
+      .masthead-side {
+        border-left: none;
+        border-top: 1px solid var(--fg);
+        padding-left: 0;
+        padding-top: 1.25rem;
+      }
+
+      .workbench-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .preview-panel {
+        order: -1;
+        position: static;
+        padding: 1.15rem 0 1.25rem;
+        border-bottom: 1px solid var(--fg);
+      }
+
+      /* Proportional height for landscape KTP photos on mobile & tablet */
+      .dropzone {
+        min-height: 160px;
+        padding: 12px;
+      }
+
+      #previewCanvas {
+        max-height: 46vh;
+      }
+
+      .crop-mark {
+        width: 10px;
+        height: 10px;
+      }
+
+      .crop-tl { top: 5px; left: 5px; }
+      .crop-tr { top: 5px; right: 5px; }
+      .crop-bl { bottom: 5px; left: 5px; }
+      .crop-br { bottom: 5px; right: 5px; }
+
+      .stage-actions-mobile {
+        display: grid;
+      }
+
+      .controls-panel {
+        border-right: none;
+        padding-right: 0;
+        padding-block: 1.25rem 2rem;
+      }
+
+      .band-split,
+      .band-split-reverse {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+
+      .ledger-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .ledger-cell {
+        border-right: none;
+        padding-left: 0;
+        padding-right: 1rem;
+        border-bottom: 1px solid rgba(20, 20, 19, 0.22);
+      }
+
+      .ledger-cell:nth-child(odd) {
+        border-right: 1px solid rgba(20, 20, 19, 0.22);
+      }
+
+      .ledger-cell:nth-child(even) {
+        padding-left: 1rem;
+        padding-right: 0;
+      }
+
+      .ledger-cell:nth-last-child(-n+2) {
+        border-bottom: none;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .site-nav,
+      .offline-tag {
+        display: none;
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .brand-sub {
+        display: none;
+      }
+
+      /* Touch-friendly slider sizing even if fine pointer emulation is active */
+      input[type="range"] {
+        height: 40px;
+      }
+
+      input[type="range"]::-webkit-slider-runnable-track {
+        height: 2px;
+      }
+
+      input[type="range"]::-moz-range-track {
+        height: 2px;
+      }
+
+      input[type="range"]::-webkit-slider-thumb {
+        width: 24px;
+        height: 26px;
+        margin-top: -12px;
+      }
+
+      input[type="range"]::-moz-range-thumb {
+        width: 24px;
+        height: 26px;
+      }
+
+      .stage-footer {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .stage-cell:nth-child(2) {
+        border-right: none;
+      }
+
+      .stage-cell:last-child {
+        grid-column: 1 / -1;
+        border-top: 1px solid rgba(20, 20, 19, 0.22);
+      }
+
+      .specimen-item {
+        grid-template-columns: 1fr;
+        align-items: start;
+      }
+
+      .specimen-item .btn {
+        justify-self: start;
+      }
+
+      .meta-strip {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.5rem;
+      }
+    }
+
+    /* Stack dropdowns & side-by-side sliders cleanly into 1 column on phones */
+    @media (max-width: 560px) {
+      .slider-grid-2,
+      .export-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .swatch-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .stage-topbar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .meta-strip {
+        grid-template-columns: 1fr;
+      }
+
+      .ledger-strip {
+        grid-template-columns: 1fr;
+      }
+
+      .ledger-cell,
+      .ledger-cell:nth-child(odd),
+      .ledger-cell:nth-child(even) {
+        border-right: none;
+        padding-left: 0;
+        padding-right: 0;
+        border-bottom: 1px solid rgba(20, 20, 19, 0.22);
+      }
+
+      .ledger-cell:last-child {
+        border-bottom: none;
+      }
+
+      .spec-table th,
+      .spec-table td {
+        display: block;
+        width: 100%;
+        padding-block: 0.5rem;
+      }
+
+      .spec-table th {
+        border-bottom: none;
+        padding-top: 1rem;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .upload-row,
+      .stage-actions-mobile {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body id="top">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="CAP.KTP beranda">
+        <span class="brand-mark" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24" style="width:14px;height:14px;">
+            <path d="M4 17L20 7M4 11L13 6M11 18L20 13"/>
+          </svg>
+        </span>
+        <span>CAP.KTP</span>
+        <span class="brand-sub">Utilitas Lokal</span>
+      </a>
+
+      <div class="nav-group">
+        <nav class="site-nav" aria-label="Navigasi utama">
+          <a href="#alat">Alat</a>
+          <a href="#spesifikasi">Spesifikasi</a>
+          <a href="#contoh">Contoh Teks</a>
+          <a href="#faq">Tanya Jawab</a>
+        </nav>
+        <span class="offline-tag" title="Tidak ada data yang dikirim keluar dari peramban">
+          <span class="offline-dot" aria-hidden="true"></span>
+          Offline · 0 Upload
+        </span>
+        <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mobileNav" aria-label="Buka menu navigasi">
+          <svg class="icon" viewBox="0 0 24 24" id="menuIcon">
+            <path d="M4 8H20M4 16H20"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <nav class="mobile-nav" id="mobileNav" aria-label="Navigasi mobile">
+      <a href="#alat">Alat Watermark <span aria-hidden="true">→</span></a>
+      <a href="#spesifikasi">Spesifikasi Teknis <span aria-hidden="true">→</span></a>
+      <a href="#contoh">Contoh Redaksi <span aria-hidden="true">→</span></a>
+      <a href="#faq">Tanya Jawab <span aria-hidden="true">→</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="masthead">
+      <div class="container masthead-grid">
+        <div>
+          <div class="kicker">
+            <span>[01]</span>
+            <span>Arsip &amp; Pembatasan Salinan</span>
+          </div>
+          <h1>Tandai salinan KTP sebelum dikirim.</h1>
+        </div>
+
+        <div class="masthead-side">
+          <p class="masthead-lead">
+            Bubuhkan tujuan penggunaan, nama penerima, dan tanggal dengan pola miring atau berulang pada transparansi 25–45%. Seluruh pemrosesan berjalan langsung di peramban ini — berkas gambar tidak pernah keluar dari perangkat Anda.
+          </p>
+          <div class="meta-strip">
+            <div class="meta-item">
+              <span class="mono-label">Proses</span>
+              <strong>100% Lokal</strong>
+            </div>
+            <div class="meta-item">
+              <span class="mono-label">Transparansi</span>
+              <strong class="tabular">25% – 45%</strong>
+            </div>
+            <div class="meta-item">
+              <span class="mono-label">EXIF / GPS</span>
+              <strong>Dibersihkan</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="alat" class="workbench-section" aria-label="Ruang kerja watermark KTP">
+      <div class="container workbench-grid">
+        <form class="controls-panel" id="watermarkForm" onsubmit="return false;">
+          <!-- 01 UPLOAD -->
+          <div class="control-block">
+            <div class="block-head">
+              <h2 class="block-title"><span class="block-num">01</span> Berkas KTP</h2>
+              <button type="button" class="text-action" id="clearPhotoBtn" hidden>Hapus foto</button>
+            </div>
+            <input type="file" id="fileInput" class="file-input-hidden" accept="image/jpeg,image/png,image/webp,image/*">
+            <div class="upload-row">
+              <button type="button" class="btn" id="uploadTrigger">
+                <svg class="icon" viewBox="0 0 24 24">
+                  <path d="M12 16V4M7 9L12 4L17 9M4 20H20"/>
+                </svg>
+                <span id="uploadTriggerText">Pilih Foto KTP</span>
+              </button>
+              <button type="button" class="btn" id="rotateBtn" title="Putar gambar 90 derajat searah jarum jam" aria-label="Putar gambar 90 derajat">
+                <svg class="icon" viewBox="0 0 24 24">
+                  <path d="M20 11A8 8 0 1 0 17.6 16.6M20 5V11H14"/>
+                </svg>
+                <span>90°</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 02 TEXT -->
+          <div class="control-block">
+            <div class="block-head">
+              <h2 class="block-title"><span class="block-num">02</span> Isi Penanda</h2>
+              <button type="button" class="text-action" id="resetTextBtn">Reset teks</button>
+            </div>
+
+            <div class="field">
+              <label for="purposeInput">
+                Tujuan / Keperluan
+                <span class="field-hint">Wajib jelas</span>
+              </label>
+              <input type="text" id="purposeInput" value="Verifikasi sewa rumah" placeholder="Contoh: Verifikasi pembukaan rekening" maxlength="80" autocomplete="off">
+              <div class="preset-row" aria-label="Pilihan cepat tujuan">
+                <button type="button" class="preset-btn" data-purpose="Verifikasi akun bank" data-recipient="">Bank Digital</button>
+                <button type="button" class="preset-btn" data-purpose="Sewa kos dan kontrakan" data-recipient="">Sewa Kos</button>
+                <button type="button" class="preset-btn" data-purpose="Lamaran kerja" data-recipient="Bagian HRD">Lamaran Kerja</button>
+                <button type="button" class="preset-btn" data-purpose="Registrasi kartu SIM" data-recipient="">Kartu SIM</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="recipientInput">
+                Penerima / Instansi
+                <span class="field-hint">Opsional</span>
+              </label>
+              <input type="text" id="recipientInput" value="Bapak Hendra Wijaya" placeholder="Contoh: PT Karya Nusantara / Ibu Sari" maxlength="70" autocomplete="off">
+            </div>
+
+            <div class="field">
+              <label for="dateInput">Tanggal Salinan</label>
+              <input type="date" id="dateInput">
+            </div>
+
+            <div class="checkbox-row">
+              <label class="check-label">
+                <input type="checkbox" id="prefixToggle" checked>
+                <span>Awali "HANYA UNTUK:"</span>
+              </label>
+              <label class="check-label">
+                <input type="checkbox" id="frameToggle" checked>
+                <span>Garis tepi stempel</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- 03 PATTERN & INK -->
+          <div class="control-block">
+            <div class="block-head">
+              <h2 class="block-title"><span class="block-num">03</span> Pola &amp; Tinta</h2>
+              <button type="button" class="text-action" id="resetStyleBtn">Standar</button>
+            </div>
+
+            <fieldset style="border:none;padding:0;margin:0;">
+              <legend class="mono-label" style="margin-bottom:0.45rem;">Pola Sebaran</legend>
+              <div class="segment-group" role="radiogroup">
+                <label class="segment-option">
+                  <input type="radio" name="pattern" value="tiled" checked>
+                  <span>Berulang (Ubin)</span>
+                </label>
+                <label class="segment-option">
+                  <input type="radio" name="pattern" value="miring">
+                  <span>Pita Miring</span>
+                </label>
+                <label class="segment-option">
+                  <input type="radio" name="pattern" value="silang">
+                  <span>Silang Tipis</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset style="border:none;padding:0;margin:0;">
+              <legend class="mono-label" style="margin-bottom:0.45rem;">Warna Tinta</legend>
+              <div class="swatch-row">
+                <div class="swatch-option">
+                  <input type="radio" name="inkColor" id="inkRed" value="#B52B14" checked>
+                  <label for="inkRed">
+                    <span class="swatch-chip" style="background:#B52B14;border-color:#B52B14;"></span>
+                    Merah
+                  </label>
+                </div>
+                <div class="swatch-option">
+                  <input type="radio" name="inkColor" id="inkBlack" value="#141413">
+                  <label for="inkBlack">
+                    <span class="swatch-chip" style="background:#141413;"></span>
+                    Hitam
+                  </label>
+                </div>
+                <div class="swatch-option">
+                  <input type="radio" name="inkColor" id="inkNeutral" value="#58534A">
+                  <label for="inkNeutral">
+                    <span class="swatch-chip" style="background:#58534A;"></span>
+                    Abu Tua
+                  </label>
+                </div>
+                <div class="swatch-option">
+                  <input type="radio" name="inkColor" id="inkLight" value="#F2EFE9">
+                  <label for="inkLight">
+                    <span class="swatch-chip" style="background:#F2EFE9;"></span>
+                    Putih
+                  </label>
+                </div>
+              </div>
+            </fieldset>
+
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="opacityRange">Opasitas Tinta</label>
+                <div class="slider-meta">
+                  <span class="opacity-badge is-ideal" id="opacityBadge">Ideal</span>
+                  <strong id="opacityVal">34%</strong>
+                </div>
+              </div>
+              <input type="range" id="opacityRange" min="15" max="65" step="1" value="34">
+              <div class="range-scale">
+                <span>15%</span>
+                <span>Batas ideal: 25%–45%</span>
+                <span>65%</span>
+              </div>
+            </div>
+
+            <div class="slider-grid-2">
+              <div class="slider-field">
+                <div class="slider-head">
+                  <label for="sizeRange">Ukuran</label>
+                  <span class="slider-meta"><strong id="sizeVal">100%</strong></span>
+                </div>
+                <input type="range" id="sizeRange" min="60" max="155" step="2" value="100">
+              </div>
+
+              <div class="slider-field">
+                <div class="slider-head">
+                  <label for="angleRange">Sudut</label>
+                  <span class="slider-meta"><strong id="angleVal">-24°</strong></span>
+                </div>
+                <input type="range" id="angleRange" min="-45" max="45" step="1" value="-24">
+              </div>
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="spacingRange">Jarak Antar-Cap</label>
+                <span class="slider-meta"><strong id="spacingVal">105%</strong></span>
+              </div>
+              <input type="range" id="spacingRange" min="70" max="175" step="5" value="105">
+            </div>
+          </div>
+
+          <!-- 04 EXPORT -->
+          <div class="control-block">
+            <div class="block-head">
+              <h2 class="block-title"><span class="block-num">04</span> Unduh Berkas</h2>
+              <span class="mono-label tabular" id="sizeEstLabel">—</span>
+            </div>
+
+            <div class="prep-bar">
+              <label class="check-label">
+                <input type="checkbox" id="grayscaleToggle">
+                <span>Ubah foto ke hitam-putih</span>
+              </label>
+            </div>
+
+            <div class="export-grid">
+              <div class="field" style="margin:0;">
+                <label for="formatSelect">Format</label>
+                <select id="formatSelect">
+                  <option value="image/jpeg">JPG (Ringan)</option>
+                  <option value="image/png">PNG (Tajam)</option>
+                </select>
+              </div>
+              <div class="field" style="margin:0;">
+                <label for="resolutionSelect">Resolusi Keluaran</label>
+                <select id="resolutionSelect">
+                  <option value="1600">Ringkas (maks. 1600px)</option>
+                  <option value="native">Resolusi Asli</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="button" class="btn btn-accent" id="downloadBtn">
+              <svg class="icon" viewBox="0 0 24 24">
+                <path d="M12 4V16M7 11L12 16L17 11M4 20H20"/>
+              </svg>
+              <span id="downloadLabel">Unduh Contoh Simulasi</span>
+            </button>
+          </div>
+        </form>
+
+        <div class="preview-panel">
+          <div class="stage-topbar">
+            <div class="status-pill" id="sourceStatus">
+              <span class="status-square" aria-hidden="true"></span>
+              <span id="sourceStatusText">Mode Simulasi · Bukan KTP Asli</span>
+            </div>
+            <div class="stage-meta">
+              <span id="dimDisplay">1011 × 638 px</span>
+              <span id="patternSummary">Pola: Ubin · -24°</span>
+            </div>
+          </div>
+
+          <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Area pratinjau KTP. Klik, seret berkas, atau tempel gambar dari clipboard.">
+            <span class="crop-mark crop-tl" aria-hidden="true"></span>
+            <span class="crop-mark crop-tr" aria-hidden="true"></span>
+            <span class="crop-mark crop-bl" aria-hidden="true"></span>
+            <span class="crop-mark crop-br" aria-hidden="true"></span>
+            <canvas id="previewCanvas" width="1011" height="638" aria-label="Pratinjau KTP dengan watermark"></canvas>
+            <div class="drop-overlay" aria-hidden="true">Lepas foto KTP di sini untuk menandai</div>
+          </div>
+
+          <div class="stage-footer">
+            <div class="stage-cell">
+              <div class="mono-label">Teks Utama</div>
+              <div class="stage-cell-value" id="metaLine1">HANYA UNTUK: VERIFIKASI SEWA RUMAH</div>
+            </div>
+            <div class="stage-cell">
+              <div class="mono-label">Penerima &amp; Tanggal</div>
+              <div class="stage-cell-value" id="metaLine2">—</div>
+            </div>
+            <div class="stage-cell">
+              <div class="mono-label">Estimasi Keluaran</div>
+              <div class="stage-cell-value tabular" id="metaExport">JPG · Menghitung…</div>
+            </div>
+          </div>
+
+          <div class="stage-actions-mobile" aria-label="Aksi cepat foto">
+            <button type="button" class="btn" id="stageUploadBtn">
+              <svg class="icon" viewBox="0 0 24 24">
+                <path d="M12 16V4M7 9L12 4L17 9M4 20H20"/>
+              </svg>
+              <span id="stageUploadBtnText">Pilih Foto KTP</span>
+            </button>
+            <button type="button" class="btn" id="stageRotateBtn" aria-label="Putar gambar 90 derajat">
+              <svg class="icon" viewBox="0 0 24 24">
+                <path d="M20 11A8 8 0 1 0 17.6 16.6M20 5V11H14"/>
+              </svg>
+              <span>90°</span>
+            </button>
+          </div>
+
+          <div class="notice-bar" id="noticeBar" aria-live="polite">
+            <span id="noticeText">Gambar di atas hanya contoh simulasi dengan data fiktif. Klik area gambar atau tombol Pilih Foto KTP untuk mengolah berkas asli Anda.</span>
+          </div>
+
+          <div class="shortcut-note" id="shortcutNote">
+            <span>Aksi cepat: seret berkas ke kotak pratinjau atau tekan <kbd>Ctrl</kbd>+<kbd>V</kbd> untuk menempel tangkapan layar.</span>
+            <span>Simpan offline: <kbd>Ctrl</kbd>+<kbd>S</kbd> / <kbd>Cmd</kbd>+<kbd>S</kbd></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="spesifikasi" class="band">
+      <div class="container band-split">
+        <div class="prose">
+          <div class="mono-label" style="margin-bottom:0.65rem;">[02] Prinsip Keterbacaan</div>
+          <h2>Kenapa pola dan opasitas ini dipakai?</h2>
+          <p>
+            Watermark tunggal di sudut bawah mudah dipotong dalam hitungan detik. Sebaliknya, teks terlalu pekat menutup digit NIK atau foto wajah sehingga ditolak pihak penerima.
+          </p>
+          <p>
+            Kombinasi teks miring atau berulang pada opasitas 25–45% menjaga batas keseimbangan: pemeriksa tetap dapat membaca identitas dengan jelas, sementara usaha menyalin atau menghapus cap meninggalkan bekas mencolok.
+          </p>
+        </div>
+
+        <div class="spec-table-wrap">
+          <table class="spec-table">
+            <tbody>
+              <tr>
+                <th scope="row">
+                  <span class="spec-num">01 / KONTRAS</span>
+                  Transparansi 25–45%
+                </th>
+                <td>
+                  Angka 16 digit NIK dan huruf nama tetap terbaca jelas oleh mata manusia maupun pemindai OCR, namun teks cap cukup kontras untuk menyulitkan pembersihan otomatis.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <span class="spec-num">02 / GEOMETRI</span>
+                  Pola ubin selang-seling
+                </th>
+                <td>
+                  Baris ganjil digeser setengah langkah dengan sudut miring agar tidak membentuk ruang kosong lurus dari atas ke bawah. Pinggiran gambar tidak bisa dipotong tanpa membuang data KTP.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <span class="spec-num">03 / KETERLACAKAN</span>
+                  Tujuan, penerima &amp; tanggal
+                </th>
+                <td>
+                  Mencantumkan nama instansi atau perorangan bersama tanggal membatasi konteks salinan. Jika foto tersebut muncul di layanan lain, sumber kebocoran langsung teridentifikasi.
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <span class="spec-num">04 / METADATA</span>
+                  Pembersihan EXIF otomatis
+                </th>
+                <td>
+                  Saat gambar dilukis ulang melalui Canvas HTML5 lalu diekspor sebagai berkas baru, informasi tersembunyi kamera seperti titik GPS, tipe ponsel, dan jam pemotretan tidak ikut terbawa.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="contoh" class="band">
+      <div class="container band-split-reverse">
+        <div>
+          <div class="mono-label" style="margin-bottom:0.65rem;">[03] Referensi Cepat</div>
+          <h2 style="margin-bottom:1.5rem;">Contoh redaksi sesuai keperluan.</h2>
+
+          <div class="specimen-list">
+            <article class="specimen-item">
+              <div>
+                <h3 class="specimen-title">Sewa Kos / Kontrakan</h3>
+                <p class="specimen-copy">
+                  Tujuan: <strong>Perjanjian sewa rumah Jl. Diponegoro</strong> · Penerima: <strong>Ibu Ratna Sari</strong>
+                </p>
+              </div>
+              <button type="button" class="btn btn-sm apply-specimen" data-purpose="Perjanjian sewa rumah Jl. Diponegoro" data-recipient="Ibu Ratna Sari" data-pattern="tiled" data-opacity="36">
+                Pakai →
+              </button>
+            </article>
+
+            <article class="specimen-item">
+              <div>
+                <h3 class="specimen-title">Pembukaan Rekening / Bank Digital</h3>
+                <p class="specimen-copy">
+                  Tujuan: <strong>Verifikasi pembukaan rekening</strong> · Penerima: <strong>PT Bank Nusantara Tbk</strong>
+                </p>
+              </div>
+              <button type="button" class="btn btn-sm apply-specimen" data-purpose="Verifikasi pembukaan rekening" data-recipient="PT Bank Nusantara Tbk" data-pattern="miring" data-opacity="30">
+                Pakai →
+              </button>
+            </article>
+
+            <article class="specimen-item">
+              <div>
+                <h3 class="specimen-title">Administrasi Lamaran Kerja</h3>
+                <p class="specimen-copy">
+                  Tujuan: <strong>Berkas rekrutmen staf gudang</strong> · Penerima: <strong>HRD CV Sinar Abadi</strong>
+                </p>
+              </div>
+              <button type="button" class="btn btn-sm apply-specimen" data-purpose="Berkas rekrutmen staf gudang" data-recipient="HRD CV Sinar Abadi" data-pattern="tiled" data-opacity="35">
+                Pakai →
+              </button>
+            </article>
+
+            <article class="specimen-item">
+              <div>
+                <h3 class="specimen-title">Layanan Operator / Garansi Barang</h3>
+                <p class="specimen-copy">
+                  Tujuan: <strong>Klaim garansi laptop #INV-4092</strong> · Penerima: <strong>Service Center Semarang</strong>
+                </p>
+              </div>
+              <button type="button" class="btn btn-sm apply-specimen" data-purpose="Klaim garansi laptop #INV-4092" data-recipient="Service Center Semarang" data-pattern="silang" data-opacity="33">
+                Pakai →
+              </button>
+            </article>
+          </div>
+        </div>
+
+        <aside class="checklist-box">
+          <div class="mono-label">Daftar Periksa Sebelum Kirim</div>
+          <ol class="checklist">
+            <li>
+              Perbesar berkas hasil unduhan di layar penuh. Pastikan tidak ada angka NIK, tanggal lahir, atau ejaan nama yang tertutup rapat oleh pertemuan huruf.
+            </li>
+            <li>
+              Uji warna tinta terhadap cahaya foto. Gunakan tinta merah tua pada foto KTP standar berwarna biru, hitam pada pindaian terang, dan putih pada foto yang gelap.
+            </li>
+            <li>
+              Kirim melalui jalur komunikasi yang jelas dan simpan salinan berwatermark Anda untuk arsip pribadi bila sewaktu-waktu perlu dicocokkan kembali.
+            </li>
+            <li>
+              Pertimbangkan mode <strong>Hitam-Putih</strong> jika penerima tidak mewajibkan foto berwarna asli — kombinasi abu-abu dengan cap merah tua tetap mudah dibaca manusia.
+            </li>
+          </ol>
+        </aside>
+      </div>
+    </section>
+
+    <section id="faq" class="band" style="border-bottom:none;">
+      <div class="container">
+        <div class="ledger-strip" aria-label="Ringkasan arsitektur offline">
+          <div class="ledger-cell">
+            <span class="mono-label">Penyimpanan</span>
+            <p class="ledger-val">0 Byte Cloud</p>
+            <p class="ledger-note">Foto hanya hidup di memori RAM tab selama halaman terbuka.</p>
+          </div>
+          <div class="ledger-cell">
+            <span class="mono-label">Pengolahan</span>
+            <p class="ledger-val">Canvas 2D</p>
+            <p class="ledger-note">API bawaan peramban tanpa pustaka JavaScript tambahan.</p>
+          </div>
+          <div class="ledger-cell">
+            <span class="mono-label">Pelacakan</span>
+            <p class="ledger-val">Tanpa Cookie</p>
+            <p class="ledger-note">Tidak ada skrip analitik, formulir tersembunyi, atau CDN skrip.</p>
+          </div>
+          <div class="ledger-cell">
+            <span class="mono-label">Mode Putus Jaringan</span>
+            <p class="ledger-val">Siap Offline</p>
+            <p class="ledger-note">Bisa dibuka langsung lewat protokol file:// tanpa server lokal.</p>
+          </div>
+        </div>
+
+        <div class="band-split">
+          <div class="prose">
+            <div class="mono-label" style="margin-bottom:0.65rem;">[04] Tanya Jawab</div>
+            <h2>Pertanyaan yang sering muncul.</h2>
+            <p>
+              Halaman ini terdiri dari satu file HTML tunggal. Ketika koneksi internet mati, font web eksternal akan otomatis beralih ke font sistem bawaan perangkat tanpa memengaruhi fungsi watermark.
+            </p>
+          </div>
+
+          <div class="faq-list">
+            <details class="faq-item" open>
+              <summary>
+                <span>Bagaimana cara memastikan foto KTP saya tidak diunggah?</span>
+                <span class="faq-plus" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-body">
+                <p>
+                  Berkas dibuka menggunakan <code>FileReader</code> lokal dan langsung digambar ke elemen <code>&lt;canvas&gt;</code> di perangkat Anda. Anda bahkan bisa mematikan Wi-Fi atau data seluler setelah file HTML ini tersimpan, lalu menjalankan seluruh proses seperti biasa.
+                </p>
+              </div>
+            </details>
+
+            <details class="faq-item">
+              <summary>
+                <span>Cara menyimpan alat ini untuk dipakai offline kapan saja?</span>
+                <span class="faq-plus" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-body">
+                <p>
+                  Di komputer, tekan Ctrl+S (Windows/Linux) atau Cmd+S (Mac) lalu pilih tipe "Halaman Web, HTML Saja". Beri nama misalnya <code>watermark-ktp.html</code>. Saat dibutuhkan, buka langsung berkas tersebut lewat peramban.
+                </p>
+              </div>
+            </details>
+
+            <details class="faq-item">
+              <summary>
+                <span>Apakah watermark dapat membuat verifikasi otomatis (e-KYC) gagal?</span>
+                <span class="faq-plus" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-body">
+                <p>
+                  Beberapa sistem pemindai otomatis meminta foto KTP polos tanpa tulisan tambahan di atas area wajah atau NIK. Jika diminta unggahan e-KYC resmi, turunkan opasitas ke kisaran 25–30%, gunakan pola Pita Miring, atau ikuti ketentuan instansi tujuan yang terverifikasi.
+                </p>
+              </div>
+            </details>
+
+            <details class="faq-item">
+              <summary>
+                <span>Pilih JPG (maks. 1600px) atau PNG Resolusi Asli?</span>
+                <span class="faq-plus" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-body">
+                <p>
+                  Pilih JPG Ringkas (maks. 1600px) untuk pengiriman lewat WhatsApp atau portal formulir yang membatasi ukuran di bawah 1–2 MB — sekaligus lebih ringan di memori HP. Pilih PNG Resolusi Asli jika berkas akan dicetak atau diperiksa sangat teliti oleh petugas.
+                </p>
+              </div>
+            </details>
+
+            <details class="faq-item">
+              <summary>
+                <span>Kenapa langsung muncul gambar KTP saat halaman dibuka?</span>
+                <span class="faq-plus" aria-hidden="true"></span>
+              </summary>
+              <div class="faq-body">
+                <p>
+                  Gambar awal adalah kartu simulasi fiktif yang digambar langsung lewat kode agar Anda bisa langsung menguji pola, sudut, dan opasitas sebelum membuka berkas asli. Begitu Anda mengunggah foto sendiri, kartu simulasi langsung diganti.
+                </p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <span class="footer-brand">CAP.KTP</span>
+        <span> — Penanda salinan KTP satu file · Seluruh pengolahan di sisi klien.</span>
+      </div>
+      <div class="footer-links">
+        <a href="#alat">Kembali ke Alat</a>
+        <a href="#top">Ke Atas ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const MONTHS_ID = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'];
+      const DISPLAY_FONT_STACK = '"Archivo", "Arial Narrow", "Helvetica Neue", Helvetica, Arial, sans-serif';
+      const BODY_FONT_STACK = '"IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      const isCoarseQuery = window.matchMedia('(pointer: coarse)');
+      let lastPointerType = 'mouse';
+
+      function getTodayLocalISO() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + d;
+      }
+
+      function formatDateID(isoDate) {
+        if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return '';
+        const parts = isoDate.split('-');
+        const year = parts[0];
+        const monthIdx = Math.max(0, Math.min(11, parseInt(parts[1], 10) - 1));
+        const day = parts[2];
+        return day + ' ' + MONTHS_ID[monthIdx] + ' ' + year;
+      }
+
+      function slugify(text) {
+        return (text || 'dokumen')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '')
+          .slice(0, 36) || 'dokumen';
+      }
+
+      function wrapLines(text, maxChars) {
+        const clean = (text || '').trim().replace(/\s+/g, ' ');
+        if (!clean) return [];
+        if (clean.length <= maxChars) return [clean];
+        const words = clean.split(' ');
+        const lines = [];
+        let current = '';
+        for (let i = 0; i < words.length; i++) {
+          const w = words[i];
+          if (!current) {
+            current = w;
+          } else if (current.length + 1 + w.length <= maxChars) {
+            current += ' ' + w;
+          } else {
+            lines.push(current);
+            current = w;
+          }
+          if (lines.length === 2) break;
+        }
+        if (current && lines.length < 2) lines.push(current);
+        return lines;
+      }
+
+      function formatBytes(bytes) {
+        if (!bytes || bytes <= 0) return '—';
+        if (bytes < 1024) return bytes + ' B';
+        const kb = bytes / 1024;
+        if (kb < 1024) return Math.round(kb) + ' KB';
+        return (kb / 1024).toFixed(2) + ' MB';
+      }
+
+      function createSampleCardCanvas() {
+        const w = 1011;
+        const h = 638;
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext('2d');
+
+        ctx.fillStyle = '#B8D9E8';
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.fillStyle = '#A8CFE2';
+        ctx.fillRect(0, 0, w, 118);
+        ctx.fillStyle = '#C7E2EE';
+        ctx.fillRect(0, 560, w, 78);
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(20, 48, 68, 0.08)';
+        ctx.lineWidth = 1;
+        for (let x = -h; x < w + h; x += 28) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x + h, h);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        ctx.strokeStyle = '#1E3440';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(10, 10, w - 20, h - 20);
+
+        ctx.fillStyle = '#12222B';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '800 32px ' + DISPLAY_FONT_STACK;
+        ctx.fillText('KARTU IDENTITAS SIMULASI', w / 2, 46);
+        ctx.font = '700 22px ' + DISPLAY_FONT_STACK;
+        ctx.fillText('CONTOH FIKTIF · KOTA SEMARANG', w / 2, 82);
+
+        ctx.strokeStyle = '#12222B';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(32, 114);
+        ctx.lineTo(w - 32, 114);
+        ctx.stroke();
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = '#12222B';
+        ctx.font = '700 28px ' + DISPLAY_FONT_STACK;
+        ctx.fillText('NIK', 44, 166);
+        ctx.font = '800 36px "Courier New", Consolas, monospace';
+        ctx.fillText(': 3374 0000 0000 0001', 142, 166);
+
+        const rows = [
+          ['Nama', 'RAMA ADITYA PRATAMA'],
+          ['Tempat/Tgl Lahir', 'SEMARANG, 14-08-1994'],
+          ['Jenis Kelamin', 'LAKI-LAKI        Gol. Darah: O'],
+          ['Alamat', 'JL. MERDEKA NO. 42'],
+          ['    RT/RW', '003 / 005'],
+          ['    Kel/Desa', 'CONTOH SARI'],
+          ['    Kecamatan', 'GAYAMSARI'],
+          ['Agama', '—'],
+          ['Status Perkawinan', 'BELUM KAWIN'],
+          ['Pekerjaan', 'KARYAWAN SWASTA'],
+          ['Kewarganegaraan', 'WNI'],
+          ['Berlaku Hingga', 'SIMULASI']
+        ];
+
+        let y = 216;
+        ctx.font = '600 18px ' + BODY_FONT_STACK;
+        rows.forEach(function (pair) {
+          ctx.fillStyle = '#1D3340';
+          ctx.fillText(pair[0], 44, y);
+          ctx.fillStyle = '#12222B';
+          ctx.fillText(': ' + pair[1], 240, y);
+          y += 29;
+        });
+
+        const px = 716;
+        const py = 188;
+        const pw = 244;
+        const ph = 304;
+        ctx.fillStyle = '#B52B14';
+        ctx.fillRect(px, py, pw, ph);
+        ctx.strokeStyle = '#12222B';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(px, py, pw, ph);
+
+        ctx.fillStyle = '#1D2930';
+        ctx.beginPath();
+        ctx.arc(px + pw / 2, py + 114, 52, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(px + 28, py + ph);
+        ctx.quadraticCurveTo(px + pw / 2, py + 172, px + pw - 28, py + ph);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#12222B';
+        ctx.font = '600 17px ' + BODY_FONT_STACK;
+        ctx.fillText('KOTA SEMARANG', px + pw / 2, py + ph + 30);
+        ctx.fillText('14-08-2026', px + pw / 2, py + ph + 54);
+
+        ctx.strokeStyle = '#12222B';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(px + 48, py + ph + 94);
+        ctx.bezierCurveTo(px + 86, py + ph + 66, px + 118, py + ph + 106, px + 196, py + ph + 78);
+        ctx.stroke();
+
+        ctx.fillStyle = '#12222B';
+        ctx.fillRect(10, h - 54, w - 20, 44);
+        ctx.fillStyle = '#F2EFE9';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '700 16px ' + DISPLAY_FONT_STACK;
+        ctx.fillText('BUKAN DOKUMEN ASLI — DATA FIKTIF UNTUK UJI COBA TATA LETAK WATERMARK', w / 2, h - 32);
+
+        return c;
+      }
+
+      const state = {
+        sampleCanvas: createSampleCardCanvas(),
+        sourceImage: null,
+        isSample: true,
+        fileName: '',
+        rotation: 0
+      };
+
+      const dom = {
+        menuToggle: document.getElementById('menuToggle'),
+        mobileNav: document.getElementById('mobileNav'),
+        fileInput: document.getElementById('fileInput'),
+        uploadTrigger: document.getElementById('uploadTrigger'),
+        uploadTriggerText: document.getElementById('uploadTriggerText'),
+        stageUploadBtn: document.getElementById('stageUploadBtn'),
+        stageUploadBtnText: document.getElementById('stageUploadBtnText'),
+        stageRotateBtn: document.getElementById('stageRotateBtn'),
+        clearPhotoBtn: document.getElementById('clearPhotoBtn'),
+        rotateBtn: document.getElementById('rotateBtn'),
+        resetTextBtn: document.getElementById('resetTextBtn'),
+        resetStyleBtn: document.getElementById('resetStyleBtn'),
+        purposeInput: document.getElementById('purposeInput'),
+        recipientInput: document.getElementById('recipientInput'),
+        dateInput: document.getElementById('dateInput'),
+        prefixToggle: document.getElementById('prefixToggle'),
+        frameToggle: document.getElementById('frameToggle'),
+        opacityRange: document.getElementById('opacityRange'),
+        sizeRange: document.getElementById('sizeRange'),
+        angleRange: document.getElementById('angleRange'),
+        spacingRange: document.getElementById('spacingRange'),
+        opacityVal: document.getElementById('opacityVal'),
+        opacityBadge: document.getElementById('opacityBadge'),
+        sizeVal: document.getElementById('sizeVal'),
+        angleVal: document.getElementById('angleVal'),
+        spacingVal: document.getElementById('spacingVal'),
+        grayscaleToggle: document.getElementById('grayscaleToggle'),
+        formatSelect: document.getElementById('formatSelect'),
+        resolutionSelect: document.getElementById('resolutionSelect'),
+        downloadBtn: document.getElementById('downloadBtn'),
+        downloadLabel: document.getElementById('downloadLabel'),
+        sizeEstLabel: document.getElementById('sizeEstLabel'),
+        previewCanvas: document.getElementById('previewCanvas'),
+        dropzone: document.getElementById('dropzone'),
+        sourceStatus: document.getElementById('sourceStatus'),
+        sourceStatusText: document.getElementById('sourceStatusText'),
+        dimDisplay: document.getElementById('dimDisplay'),
+        patternSummary: document.getElementById('patternSummary'),
+        metaLine1: document.getElementById('metaLine1'),
+        metaLine2: document.getElementById('metaLine2'),
+        metaExport: document.getElementById('metaExport'),
+        noticeBar: document.getElementById('noticeBar'),
+        noticeText: document.getElementById('noticeText'),
+        shortcutNote: document.getElementById('shortcutNote')
+      };
+
+      dom.dateInput.value = getTodayLocalISO();
+
+      function syncUploadButtonLabels(isReal) {
+        const label = isReal ? 'Ganti Foto KTP' : 'Pilih Foto KTP';
+        dom.uploadTriggerText.textContent = label;
+        dom.stageUploadBtnText.textContent = label;
+      }
+
+      function syncPointerUI() {
+        const coarse = isCoarseQuery.matches;
+        if (coarse) {
+          dom.dropzone.setAttribute('role', 'region');
+          dom.dropzone.removeAttribute('tabindex');
+          dom.dropzone.setAttribute('aria-label', 'Pratinjau KTP dengan watermark');
+          dom.shortcutNote.innerHTML = '<span>Geser halaman di area foto aman — gunakan tombol Pilih Foto KTP untuk mengunggah.</span><span>Perbesar gambar hasil untuk cek NIK.</span>';
+          if (state.isSample && !dom.noticeBar.classList.contains('is-error')) {
+            setNotice('Gambar di atas hanya contoh simulasi fiktif. Tekan tombol Pilih Foto KTP di atas untuk mengolah berkas asli Anda.', false);
+          }
+        } else {
+          dom.dropzone.setAttribute('role', 'button');
+          dom.dropzone.setAttribute('tabindex', '0');
+          dom.dropzone.setAttribute('aria-label', 'Area pratinjau KTP. Klik, seret berkas, atau tempel gambar dari clipboard.');
+          dom.shortcutNote.innerHTML = '<span>Aksi cepat: seret berkas ke kotak pratinjau atau tekan <kbd>Ctrl</kbd>+<kbd>V</kbd> untuk menempel tangkapan layar.</span><span>Simpan offline: <kbd>Ctrl</kbd>+<kbd>S</kbd> / <kbd>Cmd</kbd>+<kbd>S</kbd></span>';
+          if (state.isSample && !dom.noticeBar.classList.contains('is-error')) {
+            setNotice('Gambar di atas hanya contoh simulasi dengan data fiktif. Klik area gambar atau tombol Pilih Foto KTP untuk mengolah berkas asli Anda.', false);
+          }
+        }
+      }
+
+      function getConfig() {
+        const patternRadio = document.querySelector('input[name="pattern"]:checked');
+        const colorRadio = document.querySelector('input[name="inkColor"]:checked');
+        const rawPurpose = dom.purposeInput.value.trim();
+        const rawRecipient = dom.recipientInput.value.trim();
+        const formattedDate = formatDateID(dom.dateInput.value);
+
+        const prefix = dom.prefixToggle.checked ? 'HANYA UNTUK: ' : '';
+        const line1Text = rawPurpose
+          ? (prefix + rawPurpose.toUpperCase())
+          : (dom.prefixToggle.checked ? 'HANYA UNTUK: SALINAN TERBATAS' : 'SALINAN TERBATAS');
+
+        const line2Parts = [];
+        if (rawRecipient) line2Parts.push(rawRecipient.toUpperCase());
+        if (formattedDate) line2Parts.push(formattedDate);
+        const line2Text = line2Parts.join('  ·  ');
+
+        return {
+          purpose: rawPurpose,
+          recipient: rawRecipient,
+          dateISO: dom.dateInput.value,
+          dateLabel: formattedDate,
+          line1: line1Text,
+          line2: line2Text,
+          withFrame: dom.frameToggle.checked,
+          pattern: patternRadio ? patternRadio.value : 'tiled',
+          color: colorRadio ? colorRadio.value : '#B52B14',
+          opacity: parseInt(dom.opacityRange.value, 10) / 100,
+          opacityPct: parseInt(dom.opacityRange.value, 10),
+          sizePct: parseInt(dom.sizeRange.value, 10),
+          angleDeg: parseInt(dom.angleRange.value, 10),
+          spacingPct: parseInt(dom.spacingRange.value, 10),
+          grayscale: dom.grayscaleToggle.checked,
+          format: dom.formatSelect.value,
+          resolution: dom.resolutionSelect.value
+        };
+      }
+
+      function getNaturalSourceDimensions() {
+        const src = state.isSample ? state.sampleCanvas : state.sourceImage;
+        const w = src.naturalWidth || src.width;
+        const h = src.naturalHeight || src.height;
+        if (state.rotation === 90 || state.rotation === 270) {
+          return { w: h, h: w, src: src, srcW: w, srcH: h };
+        }
+        return { w: w, h: h, src: src, srcW: w, srcH: h };
+      }
+
+      function applyGrayscalePixels(ctx, w, h) {
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const d = imgData.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          d[i] = lum;
+          d[i + 1] = lum;
+          d[i + 2] = lum;
+        }
+        ctx.putImageData(imgData, 0, 0);
+      }
+
+      function renderComposite(targetCanvas, maxDim, cfg) {
+        const info = getNaturalSourceDimensions();
+        let targetW = info.w;
+        let targetH = info.h;
+
+        if (maxDim && Math.max(targetW, targetH) > maxDim) {
+          const scale = maxDim / Math.max(targetW, targetH);
+          targetW = Math.max(1, Math.round(targetW * scale));
+          targetH = Math.max(1, Math.round(targetH * scale));
+        }
+
+        if (targetCanvas.width !== targetW || targetCanvas.height !== targetH) {
+          targetCanvas.width = targetW;
+          targetCanvas.height = targetH;
+        }
+
+        const ctx = targetCanvas.getContext('2d');
+        ctx.clearRect(0, 0, targetW, targetH);
+
+        ctx.fillStyle = '#F2EFE9';
+        ctx.fillRect(0, 0, targetW, targetH);
+
+        ctx.save();
+        ctx.translate(targetW / 2, targetH / 2);
+        ctx.rotate((state.rotation * Math.PI) / 180);
+        if (state.rotation === 90 || state.rotation === 270) {
+          ctx.drawImage(info.src, -targetH / 2, -targetW / 2, targetH, targetW);
+        } else {
+          ctx.drawImage(info.src, -targetW / 2, -targetH / 2, targetW, targetH);
+        }
+        ctx.restore();
+
+        if (cfg.grayscale) {
+          applyGrayscalePixels(ctx, targetW, targetH);
+        }
+
+        drawWatermarkLayer(ctx, targetW, targetH, cfg);
+
+        return { w: targetW, h: targetH, nativeW: info.w, nativeH: info.h };
+      }
+
+      function drawStampUnit(ctx, primaryLines, line2, mainSize, subSize, withFrame) {
+        const lineGap = mainSize * 1.18;
+        const subGap = subSize * 1.38;
+
+        ctx.font = '800 ' + mainSize + 'px ' + DISPLAY_FONT_STACK;
+        let maxW = 0;
+        for (let i = 0; i < primaryLines.length; i++) {
+          const mw = ctx.measureText(primaryLines[i]).width;
+          if (mw > maxW) maxW = mw;
+        }
+        if (line2) {
+          ctx.font = '600 ' + subSize + 'px ' + BODY_FONT_STACK;
+          const mw2 = ctx.measureText(line2).width;
+          if (mw2 > maxW) maxW = mw2;
+        }
+
+        const totalH = primaryLines.length * lineGap + (line2 ? subGap + mainSize * 0.14 : 0);
+        let yCursor = -totalH / 2 + lineGap / 2;
+
+        if (withFrame) {
+          const padX = mainSize * 0.55;
+          const padY = mainSize * 0.34;
+          const boxW = maxW + padX * 2;
+          const boxH = totalH + padY * 2;
+          ctx.save();
+          ctx.lineWidth = Math.max(1, mainSize * 0.065);
+          ctx.strokeRect(-boxW / 2, -boxH / 2, boxW, boxH);
+          ctx.restore();
+        }
+
+        ctx.font = '800 ' + mainSize + 'px ' + DISPLAY_FONT_STACK;
+        for (let i = 0; i < primaryLines.length; i++) {
+          ctx.fillText(primaryLines[i], 0, yCursor);
+          yCursor += lineGap;
+        }
+
+        if (line2) {
+          yCursor += (subGap - lineGap) * 0.65;
+          ctx.font = '600 ' + subSize + 'px ' + BODY_FONT_STACK;
+          ctx.fillText(line2, 0, yCursor);
+        }
+
+        return { maxW: maxW, totalH: totalH };
+      }
+
+      function drawWatermarkLayer(ctx, w, h, cfg) {
+        const minSide = Math.min(w, h);
+        const angleRad = (cfg.angleDeg * Math.PI) / 180;
+        const diag = Math.hypot(w, h);
+        const spacingScale = cfg.spacingPct / 100;
+
+        ctx.save();
+        ctx.translate(w / 2, h / 2);
+        ctx.rotate(angleRad);
+        ctx.fillStyle = cfg.color;
+        ctx.strokeStyle = cfg.color;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        const primaryLines = wrapLines(cfg.line1, 32);
+
+        if (cfg.pattern === 'tiled') {
+          const mainSize = Math.max(11, Math.round(minSide * 0.043 * (cfg.sizePct / 100)));
+          const subSize = Math.max(9, Math.round(mainSize * 0.72));
+
+          ctx.font = '800 ' + mainSize + 'px ' + DISPLAY_FONT_STACK;
+          let estW = 0;
+          primaryLines.forEach(function (ln) {
+            estW = Math.max(estW, ctx.measureText(ln).width);
+          });
+          if (cfg.line2) {
+            ctx.font = '600 ' + subSize + 'px ' + BODY_FONT_STACK;
+            estW = Math.max(estW, ctx.measureText(cfg.line2).width);
+          }
+
+          const framePadX = cfg.withFrame ? mainSize * 1.1 : 0;
+          const blockH = primaryLines.length * (mainSize * 1.18) + (cfg.line2 ? subSize * 1.55 : 0);
+          const stepX = Math.max(mainSize * 8, (estW + framePadX + mainSize * 2.2) * spacingScale);
+          const stepY = Math.max(mainSize * 3.4, (blockH + mainSize * 1.65) * spacingScale);
+
+          ctx.globalAlpha = cfg.opacity;
+
+          let rowIndex = 0;
+          for (let y = -diag * 0.78; y <= diag * 0.78; y += stepY) {
+            const offsetX = (rowIndex % 2 === 1) ? stepX / 2 : 0;
+            for (let x = -diag * 0.85; x <= diag * 0.85; x += stepX) {
+              ctx.save();
+              ctx.translate(x + offsetX, y);
+              drawStampUnit(ctx, primaryLines, cfg.line2, mainSize, subSize, cfg.withFrame);
+              ctx.restore();
+            }
+            rowIndex++;
+          }
+        } else if (cfg.pattern === 'miring') {
+          const mainSize = Math.max(14, Math.round(minSide * 0.068 * (cfg.sizePct / 100)));
+          const subSize = Math.max(10, Math.round(mainSize * 0.62));
+          const bandLineText = cfg.line2 ? (cfg.line1 + '   /   ' + cfg.line2) : cfg.line1;
+
+          ctx.font = '800 ' + mainSize + 'px ' + DISPLAY_FONT_STACK;
+          const unitW = ctx.measureText(bandLineText).width + mainSize * 2.4;
+          const stepY = Math.max(mainSize * 3.3, minSide * 0.34 * spacingScale);
+
+          ctx.globalAlpha = cfg.opacity;
+
+          for (let y = -diag * 0.72; y <= diag * 0.72; y += stepY) {
+            if (cfg.withFrame) {
+              ctx.save();
+              ctx.lineWidth = Math.max(1, mainSize * 0.045);
+              const ruleOffset = mainSize * 0.88;
+              ctx.beginPath();
+              ctx.moveTo(-diag, y - ruleOffset);
+              ctx.lineTo(diag, y - ruleOffset);
+              ctx.moveTo(-diag, y + ruleOffset);
+              ctx.lineTo(diag, y + ruleOffset);
+              ctx.stroke();
+              ctx.restore();
+            }
+
+            const isOdd = Math.abs(Math.round(y / stepY)) % 2 === 1;
+            const shift = isOdd ? unitW * 0.45 : 0;
+
+            for (let x = -diag * 1.1; x <= diag * 1.1; x += unitW) {
+              ctx.fillText(bandLineText, x + shift, y);
+            }
+          }
+        } else {
+          const mainSize = Math.max(11, Math.round(minSide * 0.041 * (cfg.sizePct / 100)));
+          const subSize = Math.max(9, Math.round(mainSize * 0.70));
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0.08, cfg.opacity * 0.42);
+          ctx.lineWidth = Math.max(1, minSide * 0.0017);
+          const gridStep = Math.max(22, Math.round(minSide * 0.085 * spacingScale));
+          for (let g = -diag; g <= diag; g += gridStep) {
+            ctx.beginPath();
+            ctx.moveTo(g, -diag);
+            ctx.lineTo(g, diag);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(-diag, g);
+            ctx.lineTo(diag, g);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          ctx.font = '800 ' + mainSize + 'px ' + DISPLAY_FONT_STACK;
+          let estW = 0;
+          primaryLines.forEach(function (ln) {
+            estW = Math.max(estW, ctx.measureText(ln).width);
+          });
+          if (cfg.line2) {
+            ctx.font = '600 ' + subSize + 'px ' + BODY_FONT_STACK;
+            estW = Math.max(estW, ctx.measureText(cfg.line2).width);
+          }
+
+          const blockH = primaryLines.length * (mainSize * 1.18) + (cfg.line2 ? subSize * 1.55 : 0);
+          const stepX = Math.max(mainSize * 8.5, (estW + mainSize * 2.8) * spacingScale);
+          const stepY = Math.max(mainSize * 3.8, (blockH + mainSize * 2.1) * spacingScale);
+
+          ctx.globalAlpha = cfg.opacity;
+          let rowIdx = 0;
+          for (let y = -diag * 0.78; y <= diag * 0.78; y += stepY) {
+            const offsetX = (rowIdx % 2 === 1) ? stepX / 2 : 0;
+            for (let x = -diag * 0.85; x <= diag * 0.85; x += stepX) {
+              ctx.save();
+              ctx.translate(x + offsetX, y);
+              drawStampUnit(ctx, primaryLines, cfg.line2, mainSize, subSize, cfg.withFrame);
+              ctx.restore();
+            }
+            rowIdx++;
+          }
+        }
+
+        ctx.restore();
+      }
+
+      function setNotice(message, isError) {
+        dom.noticeText.textContent = message;
+        dom.noticeBar.classList.toggle('is-error', Boolean(isError));
+      }
+
+      function getOutputDimensions(nativeW, nativeH, resolutionMode) {
+        if (resolutionMode === '1600' && Math.max(nativeW, nativeH) > 1600) {
+          const s = 1600 / Math.max(nativeW, nativeH);
+          return { w: Math.round(nativeW * s), h: Math.round(nativeH * s) };
+        }
+        return { w: nativeW, h: nativeH };
+      }
+
+      function updateUIReadouts(cfg, info) {
+        dom.opacityVal.textContent = cfg.opacityPct + '%';
+        dom.sizeVal.textContent = cfg.sizePct + '%';
+        dom.angleVal.textContent = cfg.angleDeg + '°';
+        dom.spacingVal.textContent = cfg.spacingPct + '%';
+
+        if (cfg.opacityPct < 25) {
+          dom.opacityBadge.textContent = 'Terlalu tipis';
+          dom.opacityBadge.classList.remove('is-ideal');
+        } else if (cfg.opacityPct <= 45) {
+          dom.opacityBadge.textContent = 'Ideal';
+          dom.opacityBadge.classList.add('is-ideal');
+        } else {
+          dom.opacityBadge.textContent = 'Agak pekat';
+          dom.opacityBadge.classList.remove('is-ideal');
+        }
+
+        const patternNames = {
+          tiled: 'Ubin',
+          miring: 'Pita Miring',
+          silang: 'Silang Tipis'
+        };
+        dom.patternSummary.textContent = 'Pola: ' + patternNames[cfg.pattern] + ' · ' + cfg.angleDeg + '°';
+
+        const outInfo = getOutputDimensions(info.nativeW, info.nativeH, cfg.resolution);
+        dom.dimDisplay.textContent = outInfo.w + ' × ' + outInfo.h + ' px' + (cfg.grayscale ? ' · B/W' : '');
+
+        dom.metaLine1.textContent = cfg.line1;
+        dom.metaLine2.textContent = cfg.line2 || '—';
+      }
+
+      let rafId = 0;
+      let estTimer = 0;
+      let estSeq = 0;
+
+      function scheduleRender() {
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(function () {
+          rafId = 0;
+          const cfg = getConfig();
+          const info = renderComposite(dom.previewCanvas, 1400, cfg);
+          updateUIReadouts(cfg, info);
+          scheduleSizeEstimate(cfg);
+        });
+      }
+
+      function scheduleSizeEstimate(cfg) {
+        if (estTimer) clearTimeout(estTimer);
+        const ext = cfg.format === 'image/png' ? 'PNG' : 'JPG';
+        dom.metaExport.textContent = ext + ' · Menghitung…';
+        dom.sizeEstLabel.textContent = '…';
+        const delay = (cfg.resolution === 'native') ? 600 : 380;
+        estTimer = setTimeout(function () {
+          const currentSeq = ++estSeq;
+          const maxDim = cfg.resolution === '1600' ? 1600 : 4096;
+          const off = document.createElement('canvas');
+          renderComposite(off, maxDim, cfg);
+          const quality = cfg.format === 'image/jpeg' ? 0.9 : undefined;
+          if (off.toBlob) {
+            off.toBlob(function (blob) {
+              if (currentSeq !== estSeq || !blob) return;
+              const formatted = formatBytes(blob.size);
+              dom.metaExport.textContent = ext + ' · ' + formatted;
+              dom.sizeEstLabel.textContent = '± ' + formatted;
+            }, cfg.format, quality);
+          } else {
+            dom.metaExport.textContent = ext;
+            dom.sizeEstLabel.textContent = ext;
+          }
+        }, delay);
+      }
+
+      function loadImageFile(file) {
+        if (!file) return;
+        if (!file.type || !file.type.startsWith('image/')) {
+          setNotice('Format berkas belum didukung. Pilih gambar JPG, PNG, atau WebP.', true);
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function (evt) {
+          const img = new Image();
+          img.onload = function () {
+            state.sourceImage = img;
+            state.isSample = false;
+            state.fileName = file.name || 'ktp-lokal';
+            state.rotation = 0;
+
+            dom.sourceStatus.classList.add('is-real');
+            dom.sourceStatusText.textContent = 'Berkas Lokal: ' + state.fileName;
+            dom.clearPhotoBtn.hidden = false;
+            syncUploadButtonLabels(true);
+            dom.downloadLabel.textContent = 'Unduh KTP Berwatermark';
+            setNotice('Foto dimuat ke memori lokal tab ini. Metadata EXIF otomatis dibersihkan saat berkas diunduh. Tekan "Hapus foto" jika sudah selesai.', false);
+            scheduleRender();
+          };
+          img.onerror = function () {
+            setNotice('Gambar tidak dapat dibaca oleh peramban ini. Coba berkas JPG atau PNG lain.', true);
+          };
+          img.src = evt.target.result;
+        };
+        reader.onerror = function () {
+          setNotice('Gagal membaca berkas lokal. Silakan coba kembali.', true);
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function clearPhoto() {
+        state.sourceImage = null;
+        state.isSample = true;
+        state.fileName = '';
+        state.rotation = 0;
+        dom.fileInput.value = '';
+        dom.sourceStatus.classList.remove('is-real');
+        dom.sourceStatusText.textContent = 'Mode Simulasi · Bukan KTP Asli';
+        dom.clearPhotoBtn.hidden = true;
+        syncUploadButtonLabels(false);
+        dom.downloadLabel.textContent = 'Unduh Contoh Simulasi';
+        setNotice('Foto asli telah dibersihkan dari memori tab. Menampilkan kartu simulasi fiktif.', false);
+        scheduleRender();
+      }
+
+      function rotatePhoto() {
+        state.rotation = (state.rotation + 90) % 360;
+        scheduleRender();
+      }
+
+      function downloadResult() {
+        const cfg = getConfig();
+        const maxDim = cfg.resolution === '1600' ? 1600 : 4096;
+        const outCanvas = document.createElement('canvas');
+        renderComposite(outCanvas, maxDim, cfg);
+
+        const ext = cfg.format === 'image/png' ? 'png' : 'jpg';
+        const purposeSlug = slugify(cfg.purpose || 'terbatas');
+        const dateSlug = cfg.dateISO || getTodayLocalISO();
+        const prefix = state.isSample ? 'contoh-simulasi-ktp-' : 'ktp-watermark-';
+        const fileName = prefix + purposeSlug + '-' + dateSlug + '.' + ext;
+        const quality = cfg.format === 'image/jpeg' ? 0.9 : undefined;
+
+        const triggerSave = function (url, revokeAfter) {
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          if (revokeAfter) {
+            setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+          }
+          setNotice('Berkas tersimpan sebagai "' + fileName + '". Periksa kejelasan NIK sebelum dikirim.', false);
+        };
+
+        if (outCanvas.toBlob) {
+          outCanvas.toBlob(function (blob) {
+            if (!blob) {
+              setNotice('Gagal membuat berkas unduhan. Coba turunkan pilihan resolusi.', true);
+              return;
+            }
+            const url = URL.createObjectURL(blob);
+            triggerSave(url, true);
+          }, cfg.format, quality);
+        } else {
+          const dataUrl = outCanvas.toDataURL(cfg.format, quality);
+          triggerSave(dataUrl, false);
+        }
+      }
+
+      // Bind Controls
+      dom.uploadTrigger.addEventListener('click', function () {
+        dom.fileInput.click();
+      });
+
+      dom.stageUploadBtn.addEventListener('click', function () {
+        dom.fileInput.click();
+      });
+
+      dom.fileInput.addEventListener('change', function (e) {
+        if (e.target.files && e.target.files[0]) {
+          loadImageFile(e.target.files[0]);
+        }
+      });
+
+      dom.clearPhotoBtn.addEventListener('click', clearPhoto);
+      dom.rotateBtn.addEventListener('click', rotatePhoto);
+      dom.stageRotateBtn.addEventListener('click', rotatePhoto);
+
+      dom.resetTextBtn.addEventListener('click', function () {
+        dom.purposeInput.value = '';
+        dom.recipientInput.value = '';
+        dom.dateInput.value = getTodayLocalISO();
+        dom.prefixToggle.checked = true;
+        dom.frameToggle.checked = true;
+        dom.purposeInput.focus();
+        scheduleRender();
+      });
+
+      dom.resetStyleBtn.addEventListener('click', function () {
+        document.querySelector('input[name="pattern"][value="tiled"]').checked = true;
+        document.getElementById('inkRed').checked = true;
+        dom.opacityRange.value = 34;
+        dom.sizeRange.value = 100;
+        dom.angleRange.value = -24;
+        dom.spacingRange.value = 105;
+        dom.grayscaleToggle.checked = false;
+        scheduleRender();
+      });
+
+      const liveInputs = [
+        dom.purposeInput,
+        dom.recipientInput,
+        dom.dateInput,
+        dom.prefixToggle,
+        dom.frameToggle,
+        dom.opacityRange,
+        dom.sizeRange,
+        dom.angleRange,
+        dom.spacingRange,
+        dom.grayscaleToggle,
+        dom.formatSelect,
+        dom.resolutionSelect
+      ];
+
+      liveInputs.forEach(function (el) {
+        el.addEventListener('input', scheduleRender);
+        el.addEventListener('change', scheduleRender);
+      });
+
+      document.querySelectorAll('input[name="pattern"], input[name="inkColor"]').forEach(function (el) {
+        el.addEventListener('change', scheduleRender);
+      });
+
+      document.querySelectorAll('.preset-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          dom.purposeInput.value = btn.getAttribute('data-purpose') || '';
+          dom.recipientInput.value = btn.getAttribute('data-recipient') || '';
+          scheduleRender();
+        });
+      });
+
+      document.querySelectorAll('.apply-specimen').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          dom.purposeInput.value = btn.getAttribute('data-purpose') || '';
+          dom.recipientInput.value = btn.getAttribute('data-recipient') || '';
+          const pat = btn.getAttribute('data-pattern');
+          const op = btn.getAttribute('data-opacity');
+          if (pat) {
+            const radio = document.querySelector('input[name="pattern"][value="' + pat + '"]');
+            if (radio) radio.checked = true;
+          }
+          if (op) dom.opacityRange.value = op;
+          scheduleRender();
+          setNotice('Contoh redaksi diterapkan. Periksa kembali nama penerima dan tanggal sebelum mengunduh.', false);
+          document.getElementById('alat').scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        });
+      });
+
+      dom.downloadBtn.addEventListener('click', downloadResult);
+
+      // Guard preview dropzone against accidental touch taps while scrolling
+      dom.dropzone.addEventListener('pointerdown', function (e) {
+        lastPointerType = e.pointerType || 'mouse';
+      }, { passive: true });
+
+      dom.dropzone.addEventListener('click', function () {
+        if (isCoarseQuery.matches || lastPointerType === 'touch') {
+          return;
+        }
+        dom.fileInput.click();
+      });
+
+      dom.dropzone.addEventListener('keydown', function (e) {
+        if (isCoarseQuery.matches) return;
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          dom.fileInput.click();
+        }
+      });
+
+      ['dragenter', 'dragover'].forEach(function (evName) {
+        dom.dropzone.addEventListener(evName, function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          dom.dropzone.classList.add('is-dragover');
+        });
+      });
+
+      ['dragleave', 'dragend'].forEach(function (evName) {
+        dom.dropzone.addEventListener(evName, function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (e.target === dom.dropzone || evName === 'dragend') {
+            dom.dropzone.classList.remove('is-dragover');
+          }
+        });
+      });
+
+      dom.dropzone.addEventListener('drop', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        dom.dropzone.classList.remove('is-dragover');
+        const files = e.dataTransfer && e.dataTransfer.files;
+        if (files && files[0]) {
+          loadImageFile(files[0]);
+        }
+      });
+
+      window.addEventListener('paste', function (e) {
+        const items = e.clipboardData && e.clipboardData.items;
+        if (!items) return;
+        for (let i = 0; i < items.length; i++) {
+          if (items[i].type && items[i].type.startsWith('image/')) {
+            const file = items[i].getAsFile();
+            if (file) {
+              loadImageFile(file);
+              break;
+            }
+          }
+        }
+      });
+
+      function closeMobileMenu() {
+        dom.mobileNav.classList.remove('is-open');
+        dom.menuToggle.setAttribute('aria-expanded', 'false');
+        dom.menuToggle.setAttribute('aria-label', 'Buka menu navigasi');
+      }
+
+      dom.menuToggle.addEventListener('click', function () {
+        const isOpen = dom.mobileNav.classList.toggle('is-open');
+        dom.menuToggle.setAttribute('aria-expanded', String(isOpen));
+        dom.menuToggle.setAttribute('aria-label', isOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi');
+      });
+
+      dom.mobileNav.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', closeMobileMenu);
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && dom.mobileNav.classList.contains('is-open')) {
+          closeMobileMenu();
+          dom.menuToggle.focus();
+        }
+      });
+
+      if (isCoarseQuery.addEventListener) {
+        isCoarseQuery.addEventListener('change', syncPointerUI);
+      } else if (isCoarseQuery.addListener) {
+        isCoarseQuery.addListener(syncPointerUI);
+      }
+
+      syncPointerUI();
+      scheduleRender();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () {
+          scheduleRender();
+        }).catch(function () {
+          // Offline fallback already active
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
